@@ -6,7 +6,6 @@
 import { USUARIOS } from './config.js';
 import { auth, authApi } from './firebase.js';
 import { limparCache } from './store.js';
-import { sha256Hex as sha256 } from './sha256.js';
 
 const CHAVE_SESSAO = 'eref_sessao';
 
@@ -23,28 +22,22 @@ export async function entrar(usuarioDigitado, senha) {
     const conta = USUARIOS[usuario];
     if (!conta) throw erro('Usuário ou senha incorretos.');
 
-    let sessao;
-    if (conta.email) {
-        try {
-            await authApi.signInWithEmailAndPassword(auth, conta.email, senha);
-        } catch (err) {
-            const mensagens = {
-                'auth/wrong-password': 'Usuário ou senha incorretos.',
-                'auth/invalid-credential': 'Usuário ou senha incorretos.',
-                'auth/user-not-found': 'Usuário ou senha incorretos.',
-                'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
-                'auth/network-request-failed': 'Sem conexão com a internet.'
-            };
-            throw erro(mensagens[err.code] || `Não foi possível entrar (${err.code || err.message}).`);
-        }
-        sessao = montarSessao(usuario, conta, 'firebase');
-    } else if (conta.hash) {
-        const h = await sha256(`eref-iva:${usuario}:${senha}`);
-        if (h !== conta.hash) throw erro('Usuário ou senha incorretos.');
-        sessao = montarSessao(usuario, conta, 'local');
-    } else {
-        throw erro('Conta sem método de acesso configurado.');
+    if (!conta.email) throw erro('Conta sem método de acesso configurado.');
+    try {
+        await authApi.signInWithEmailAndPassword(auth, conta.email, senha);
+    } catch (err) {
+        const mensagens = {
+            'auth/wrong-password': 'Usuário ou senha incorretos.',
+            'auth/invalid-credential': 'Usuário ou senha incorretos.',
+            'auth/invalid-login-credentials': 'Usuário ou senha incorretos.',
+            'auth/user-not-found': 'Usuário ou senha incorretos.',
+            'auth/user-disabled': 'Este usuário está desativado. Procure a direção.',
+            'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
+            'auth/network-request-failed': 'Sem conexão com a internet.'
+        };
+        throw erro(mensagens[err.code] || `Não foi possível entrar (${err.code || err.message}).`);
     }
+    const sessao = montarSessao(usuario, conta, 'firebase');
 
     sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao));
     return sessao;
@@ -58,11 +51,9 @@ export async function sessaoAtual() {
     const conta = USUARIOS[sessao.usuario];
     if (!conta) { sessionStorage.removeItem(CHAVE_SESSAO); return null; }
     // permissões sempre vêm da configuração atual, não do que ficou salvo no navegador
-    sessao = montarSessao(sessao.usuario, conta, sessao.tipo);
-    if (sessao.tipo === 'firebase') {
-        await auth.authStateReady();
-        if (!auth.currentUser) { sessionStorage.removeItem(CHAVE_SESSAO); return null; }
-    }
+    sessao = montarSessao(sessao.usuario, conta, 'firebase');
+    await auth.authStateReady();
+    if (!auth.currentUser || auth.currentUser.email !== conta.email) { sessionStorage.removeItem(CHAVE_SESSAO); return null; }
     return sessao;
 }
 

@@ -7,10 +7,11 @@ const DIR = __dirname;
 const SHOTS = path.join(require('os').tmpdir(), 'eref-testes-capturas');
 fs.mkdirSync(SHOTS, { recursive: true });
 // Uso:  python3 -m http.server 8765 --bind 127.0.0.1   (na pasta do sistema)
-//       SENHA_BIBLIOTECA=... SENHA_COORDENACAO=... node testes/teste.js
+//       node testes/teste.js
 const URL_BASE = process.env.URL_BASE || 'http://127.0.0.1:8765/';
-const SENHA_BIB = process.env.SENHA_BIBLIOTECA || '';
-const SENHA_COORD = process.env.SENHA_COORDENACAO || '';
+// Todas as contas usam o Firebase falso (testes/mock), cuja senha é sempre 'teste123'.
+const SENHA_BIB = 'teste123';
+const SENHA_COORD = 'teste123';
 
 let falhas = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '✔' : '✘'} ${msg}`); if (!cond) falhas++; };
@@ -154,8 +155,8 @@ const relatorioAberto = async (page) => {
         await page.selectOption('.modal [name=severity]', 'Média');
         await page.click('.modal [type=submit]');
         await page.waitForSelector('.modal-fundo', { state: 'detached' });
-        const w2 = (await page.evaluate(() => globalThis.__WRITES)).filter(w => w[2] === 'occurrences').at(-1);
-        ok(w2 && w2[1] === 'ped' && w2[3].studentName === 'Beatriz Nunes' && w2[3].reportedBy === 'Administrador', 'ocorrência gravada no banco do Pedagógico com aluno e autor');
+        const w2 = (await page.evaluate(() => globalThis.__WRITES)).filter(w => w[2] === 'ped_occurrences').at(-1);
+        ok(w2 && w2[1] === 'eref' && w2[3].studentName === 'Beatriz Nunes' && w2[3].reportedBy === 'Administrador', 'ocorrência gravada no banco do Pedagógico com aluno e autor');
         await page.selectOption('[data-filtro="turma"]', '9B');
         ok((await page.textContent('[data-contador]')).startsWith('2 de 3'), 'filtro por turma funciona');
         await shot(page, '07-pedagogico-ocorrencias');
@@ -253,7 +254,10 @@ const relatorioAberto = async (page) => {
     // ===================== BIBLIOTECA (conta nova) =====================
     if (SENHA_BIB) {
         const { page, erros } = await novaPagina(browser);
-        await login(page, 'biblioteca', SENHA_BIB);
+        await abrirLogin(page, 'biblioteca');
+        await page.fill('#login-usuario', 'biblioteca');
+        await page.fill('#login-senha', SENHA_BIB);
+        await page.click('#login-form [type=submit]');
         await page.waitForSelector('.indicadores');
         ok(page.url().endsWith('#/biblioteca/painel'), 'usuário só da biblioteca entra direto na Biblioteca');
         ok(erros.length === 0, `sem erros no console (biblioteca)${erros.length ? ': ' + erros.join(' | ') : ''}`);

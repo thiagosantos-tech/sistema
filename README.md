@@ -25,12 +25,9 @@ Todo relatório abre pronto para imprimir. Para gerar o PDF, escolha **"Salvar c
 
 ## Usuários e permissões
 
-Ficam em [`js/config.js`](js/config.js), na lista `USUARIOS`. São dois tipos de conta:
-
-1. **Firebase Authentication** (campo `email`): `secretaria`, `admin`, `diretor`. A senha é a mesma do antigo site da Secretaria e se troca no console do Firebase (Authentication).
-2. **Conta local** (campo `hash`): `thiago.nunes`, `michelle.herculano`, `coordenacao` (as senhas do antigo Pedagógico) e a nova conta `biblioteca`.
-   O arquivo guarda apenas um código (hash) da senha, nunca a senha em si.
-   Para criar ou trocar uma senha, abra `ferramentas/gerar-senha.html`, gere o código e cole no campo `hash`.
+Todas as contas entram pelo **Firebase Authentication** do projeto `erefif-20e2c`. O usuário digitado na tela
+(ex.: `thiago.nunes`) é ligado a um e-mail interno (ex.: `thiago.nunes@eref.ivaferreira`) em [`js/config.js`](js/config.js).
+A senha fica só no Firebase. Para criar uma conta ou trocar uma senha, use o console (Authentication → Usuários).
 
 | Usuário | Setores |
 |---|---|
@@ -39,7 +36,12 @@ Ficam em [`js/config.js`](js/config.js), na lista `USUARIOS`. São dois tipos de
 | thiago.nunes, michelle.herculano, coordenacao | Pedagógico, Biblioteca |
 | biblioteca | Biblioteca |
 
-Para mudar o acesso de alguém, edite a lista `modulos` do usuário.
+**Quem bloqueia de verdade é o banco**: as regras em [`firestore.rules`](firestore.rules) liberam cada coleção só para
+os e-mails daquele setor. Para mudar o acesso de alguém, altere a lista `modulos` em `js/config.js` **e** a lista
+correspondente em `firestore.rules`, depois publique as regras no console (Firestore Database → Regras).
+
+O cadastro de contas pelo site está desligado no Firebase (Authentication → Configurações → Ações do usuário):
+contas novas só podem ser criadas pelo console.
 
 ### Esqueci minha senha
 
@@ -49,9 +51,8 @@ e o pedido é gravado na coleção `solicitacoes_senha` (banco `eref`). A senha 
 Os pedidos aparecem na tela **Início** dos usuários listados em `GESTORES_ACESSO` (em `js/config.js`), com o botão
 **Como resolver**, que mostra o passo a passo certo para cada tipo de conta, e o botão **Resolvido**.
 
-- **Conta do Firebase** (`secretaria`, `admin`, `diretor`): os e-mails são internos e não recebem mensagens. No console do Firebase,
-  exclua o usuário e crie de novo com o mesmo e-mail e a nova senha.
-- **Conta local**: gere o novo código em `ferramentas/gerar-senha.html` e troque o `hash` do usuário em `js/config.js`.
+Os e-mails das contas são internos e não recebem mensagens. Para trocar a senha, no console do Firebase exclua o usuário
+e crie de novo com o mesmo e-mail e a nova senha.
 
 ## Implantação (publicar no ar)
 
@@ -71,15 +72,14 @@ Recomendado: um endereço novo, **sistema.erefivaferreira.com**, e os três ende
 
 Se preferir outro endereço, troque `sistema.erefivaferreira.com` nos passos acima e nos arquivos de redirecionamento.
 
-## Segurança: recomendações importantes
+## Segurança
 
-- **As senhas do antigo site Pedagógico estavam escritas em texto aberto num repositório público** e devem ser consideradas expostas.
-  Troque-as pela ferramenta `ferramentas/gerar-senha.html`. O ideal é migrar essas contas para o Firebase Authentication:
-  crie o usuário no console e troque `hash` por `email` em `js/config.js`.
-- Contas locais protegem a **tela**, não o banco. Hoje os bancos da Biblioteca e do Pedagógico aceitam gravação sem login,
-  porque os sites antigos já funcionavam assim. O próximo passo é ajustar as **Regras do Firestore** para exigir login
-  (`request.auth != null`), depois de migrar todas as contas para o Firebase Authentication.
-- Todo texto digitado é exibido de forma segura. Os sites antigos permitiam injetar código pelas caixas de texto.
+- Só entra quem tem conta no Firebase Authentication, e cada setor só lê e grava as próprias coleções (`firestore.rules`).
+- Sem login, a única ação permitida no banco é **enviar** um pedido de nova senha. Os pedidos só podem ser lidos pelos gestores.
+- O antigo banco do site Pedagógico (projeto `gen-lang-client-0113178044`) foi copiado para este projeto
+  (coleções `ped_*`) e ficou **bloqueado**, guardado como cópia de segurança.
+- Todo texto digitado é exibido de forma segura (sem injeção de código).
+- Nunca escreva senhas em arquivos do repositório: ele é público.
 
 ## Estrutura dos arquivos
 
@@ -87,27 +87,30 @@ Se preferir outro endereço, troque `sistema.erefivaferreira.com` nos passos aci
 index.html              página única (escolha do setor + login + sistema)
 css/app.css             visual de todo o sistema
 js/config.js            usuários, permissões, turmas
-js/firebase.js          conexão com os dois bancos Firebase
+js/firebase.js          conexão com o Firebase (um projeto só)
+firestore.rules         regras de acesso do banco, por setor
 js/store.js             leitura/gravação (com cache)
 js/auth.js              login unificado
-js/sha256.js            conferência de senha das contas locais (funciona com e sem HTTPS)
 js/acesso.js            "Esqueci minha senha": pedido e painel dos gestores
 js/ui.js                componentes: janelas, tabelas, avisos, datas, impressão
 js/registros.js         tela genérica de lista + busca + filtros + cadastro
 js/app.js               abas, menu, rotas, tela inicial, busca global
 js/modules/             secretaria.js · pedagogico.js · biblioteca.js
 img/                    logo, selo e ícones da escola
-ferramentas/            gerar-senha.html
 implantacao/            páginas de redirecionamento dos sites antigos
 testes/                 teste automático com Firebase falso (não toca nos dados reais)
 ```
 
-## Bancos de dados (sem alteração)
+## Banco de dados
 
-| Banco | Projeto Firebase | Coleções |
-|---|---|---|
-| `eref` | erefif-20e2c | Secretaria: `oficios`, `transferencias`, `atendimentos`, `protocolos`, `arquivos`, `impressoes` · Biblioteca: `books`, `students`, `loans` |
-| `ped` | gen-lang-client-0113178044 (banco `ai-studio-…`) | `students`, `occurrences`, `teacher_occurrences`, `diary`, `early_exits` |
+Projeto Firebase `erefif-20e2c`, banco `(default)`:
+
+| Setor | Coleções |
+|---|---|
+| Secretaria | `oficios`, `transferencias`, `atendimentos`, `protocolos`, `arquivos`, `impressoes` |
+| Biblioteca | `books`, `students`, `loans` |
+| Pedagógico | `ped_students`, `ped_occurrences`, `ped_teacher_occurrences`, `ped_diary`, `ped_early_exits` |
+| Acesso | `solicitacoes_senha` |
 
 Registros novos ganham o campo `createdAt`, que ajuda a ordenar. Os registros antigos continuam funcionando sem ele.
 
@@ -118,10 +121,8 @@ python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
 ```bash
-SENHA_BIBLIOTECA='...' SENHA_COORDENACAO='...' node testes/teste.js
+node testes/teste.js
 ```
-
-As senhas reais nunca ficam escritas nos arquivos: passe-as só na hora de rodar o teste.
 
 O teste abre o sistema num navegador real (Playwright) com um **Firebase falso em memória** e dados fictícios.
 Ele cobre login, permissões, cadastro em todos os setores, empréstimo/devolução, busca global, proteção contra

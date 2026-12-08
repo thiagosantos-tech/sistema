@@ -356,22 +356,22 @@ export function tabela(colunas, linhas, textoVazio = 'Nenhum registro.') {
 const estiloImpressao = `
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;background:#fff;padding:36px}
-    .topo{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #2e0b72;padding-bottom:16px;margin-bottom:20px;gap:16px}
+    .topo{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1e3fbf;padding-bottom:16px;margin-bottom:20px;gap:16px}
     .marca-doc{display:flex;align-items:center;gap:12px}.marca-doc img{width:52px;height:auto}
-    .topo h1{font-size:15px;font-weight:900;color:#2e0b72;text-transform:uppercase}
+    .topo h1{font-size:15px;font-weight:900;color:#1e3fbf;text-transform:uppercase}
     .topo p{font-size:11px;color:#64748b;margin-top:3px}
-    .titulo{text-align:right}.titulo h2{font-size:14px;color:#2e0b72}
+    .titulo{text-align:right}.titulo h2{font-size:14px;color:#1e3fbf}
     .meta{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-    .meta div{background:#f3eefc;border-radius:6px;padding:8px 14px}
+    .meta div{background:#eef2ff;border-radius:6px;padding:8px 14px}
     .meta small{display:block;font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase}
-    .meta b{font-size:12px;color:#2e0b72}
+    .meta b{font-size:12px;color:#1e3fbf}
     table{width:100%;border-collapse:collapse}
-    th{background:#2e0b72;color:#fff;font-size:10px;text-transform:uppercase;text-align:left;padding:8px 10px;border:1px solid #2e0b72}
+    th{background:#1e3fbf;color:#fff;font-size:10px;text-transform:uppercase;text-align:left;padding:8px 10px;border:1px solid #1e3fbf}
     td{font-size:11px;padding:7px 10px;border:1px solid #e2e8f0;vertical-align:top}
     tr:nth-child(even) td{background:#f8fafc}
-    tfoot td{font-weight:700;background:#f3eefc;color:#2e0b72}
+    tfoot td{font-weight:700;background:#eef2ff;color:#1e3fbf}
     .doc{max-width:640px;margin:24px auto;font-size:14px;line-height:1.8;text-align:justify}
-    .doc h3{text-align:center;text-transform:uppercase;margin-bottom:24px;color:#2e0b72}
+    .doc h3{text-align:center;text-transform:uppercase;margin-bottom:24px;color:#1e3fbf}
     .assinatura{margin-top:56px;text-align:center}
     .assinatura div{border-top:1px solid #334155;width:280px;margin:0 auto 6px}
     .assinatura p{font-size:11px;color:#475569}

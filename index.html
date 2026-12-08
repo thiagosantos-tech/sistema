@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#2a0a66">
+    <meta name="theme-color" content="#1e3fbf">
     <meta name="robots" content="noindex, nofollow">
     <title>EREF Iva Ferreira · Sistema Integrado</title>
     <link rel="icon" type="image/png" href="img/favicon-64.png">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/app.css">
     <link rel="modulepreload" href="js/app.js">
 </head>
@@ -23,26 +23,38 @@
 
 <!-- ===================== ESCOLHA DO SETOR (PORTAL) ===================== -->
 <div id="tela-portal" class="portal" hidden>
+    <div class="decoracao" aria-hidden="true"><span class="bola bola-1"></span><span class="bola bola-2"></span><span class="faixa-diagonal"></span></div>
     <main class="portal-conteudo">
-        <img class="portal-logo" src="img/logo-eref.png" width="640" height="314"
-             alt="EREF Iva Ferreira — Escola de Referência em Ensino Fundamental Iva Ferreira de Souza, Feira Nova">
-        <p class="portal-sistema">Sistema Integrado</p>
-        <h1>Qual setor você quer acessar?</h1>
-        <div id="portal-setores" class="portal-setores"></div>
+        <header class="portal-cabeca">
+            <span class="selo-circulo"><img src="img/selo-eref.png" alt="Selo da Escola de Referência em Ensino Fundamental Iva Ferreira de Souza"></span>
+            <div class="portal-nome">
+                <span class="nome-eref">EREF</span>
+                <span class="nome-iva">Iva Ferreira</span>
+                <small>Escola de Referência em Ensino Fundamental · Feira Nova - PE</small>
+            </div>
+        </header>
+        <section class="portal-painel">
+            <p class="portal-sistema">Sistema Integrado</p>
+            <h1>Qual setor você quer acessar?</h1>
+            <div id="portal-setores" class="portal-setores"></div>
+        </section>
         <small class="portal-copy">© EREF Iva Ferreira de Souza · Feira Nova - PE · Acesso restrito</small>
     </main>
+    <div class="tricolor" aria-hidden="true"><span></span><span></span><span></span></div>
 </div>
 
 <!-- ============================ LOGIN ============================ -->
 <div id="tela-login" class="login" hidden>
     <section class="login-apresentacao">
-        <div class="login-marca"><span class="logo logo-grande"><img src="img/selo-eref.png" alt=""></span><div><strong>EREF Iva Ferreira</strong><small>Sistema Integrado</small></div></div>
+        <div class="decoracao" aria-hidden="true"><span class="bola bola-1"></span><span class="faixa-diagonal"></span></div>
+        <div class="login-marca"><span class="selo-circulo selo-pequeno"><img src="img/selo-eref.png" alt=""></span><div><strong class="nome-eref-mini">EREF Iva Ferreira</strong><small>Sistema Integrado</small></div></div>
         <span id="login-setor-icone" class="login-setor-icone"></span>
         <p id="login-setor-sub" class="login-setor-sub"></p>
         <h1 id="login-setor-titulo"></h1>
         <p id="login-setor-desc"></p>
         <ul id="login-setor-itens" class="login-setores"></ul>
         <small class="login-copy">© EREF Iva Ferreira de Souza · Feira Nova - PE · Acesso restrito</small>
+        <div class="tricolor" aria-hidden="true"><span></span><span></span><span></span></div>
     </section>
     <section class="login-formulario">
         <form id="login-form" novalidate>
@@ -63,7 +75,7 @@
             <p id="login-erro" class="form-erro" role="alert" hidden></p>
             <button type="submit" class="btn btn-primario btn-grande"><span>Entrar no sistema</span></button>
             <button type="button" id="esqueci-senha" class="link-esqueci">Esqueci minha senha</button>
-            <p class="login-rodape">Use o mesmo usuário e senha dos sistemas antigos.</p>
+            <p class="login-rodape">Acesso restrito à equipe da EREF Iva Ferreira.</p>
         </form>
     </section>
 </div>

@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// ============================================================================
+// REGRAS DO FIRESTORE — projeto erefif-20e2c (Sistema Integrado EREF Iva Ferreira)
+// Publicar em: console do Firebase → Firestore Database → Regras.
+//
+// - Só entra quem tem conta no Firebase Authentication E está na lista do setor.
+// - Cada setor só enxerga as próprias coleções.
+// - Sem login, a única coisa permitida é ENVIAR um pedido de nova senha.
+// - Qualquer coleção que não esteja listada aqui fica bloqueada.
+//
+// As listas abaixo precisam bater com USUARIOS em js/config.js.
+// ============================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function email() {
+      return request.auth != null && request.auth.token.email is string
+        ? request.auth.token.email : '';
+    }
+    function secretaria() {
+      return email() in [
+        'admin@eref.ivaferreira', 'diretor@eref.ivaferreira', 'secretaria@eref.ivaferreira'
+      ];
+    }
+    function pedagogico() {
+      return email() in [
+        'admin@eref.ivaferreira', 'diretor@eref.ivaferreira',
+        'thiago.nunes@eref.ivaferreira', 'michelle.herculano@eref.ivaferreira', 'coordenacao@eref.ivaferreira'
+      ];
+    }
+    function biblioteca() {
+      return email() in [
+        'admin@eref.ivaferreira', 'diretor@eref.ivaferreira', 'secretaria@eref.ivaferreira',
+        'thiago.nunes@eref.ivaferreira', 'michelle.herculano@eref.ivaferreira', 'coordenacao@eref.ivaferreira',
+        'biblioteca@eref.ivaferreira'
+      ];
+    }
+    // quem atende os pedidos de nova senha (GESTORES_ACESSO em js/config.js)
+    function gestor() {
+      return email() in [
+        'admin@eref.ivaferreira', 'diretor@eref.ivaferreira', 'thiago.nunes@eref.ivaferreira'
+      ];
+    }
+
+    // ---------------- Secretaria ----------------
+    match /oficios/{id}        { allow read, write: if secretaria(); }
+    match /transferencias/{id} { allow read, write: if secretaria(); }
+    match /atendimentos/{id}   { allow read, write: if secretaria(); }
+    match /protocolos/{id}     { allow read, write: if secretaria(); }
+    match /arquivos/{id}       { allow read, write: if secretaria(); }
+    match /impressoes/{id}     { allow read, write: if secretaria(); }
+
+    // ---------------- Biblioteca ----------------
+    match /books/{id}    { allow read, write: if biblioteca(); }
+    match /students/{id} { allow read, write: if biblioteca(); }
+    match /loans/{id}    { allow read, write: if biblioteca(); }
+
+    // ---------------- Pedagógico ----------------
+    match /ped_students/{id}            { allow read, write: if pedagogico(); }
+    match /ped_occurrences/{id}         { allow read, write: if pedagogico(); }
+    match /ped_teacher_occurrences/{id} { allow read, write: if pedagogico(); }
+    match /ped_diary/{id}               { allow read, write: if pedagogico(); }
+    match /ped_early_exits/{id}         { allow read, write: if pedagogico(); }
+
+    // ---------------- Pedidos de nova senha ----------------
+    match /solicitacoes_senha/{id} {
+      // qualquer pessoa pode ENVIAR um pedido, mas não pode ler os pedidos
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['usuario', 'nome', 'contato', 'mensagem', 'setor', 'status', 'createdAt'])
+                    && request.resource.data.status == 'pendente'
+                    && request.resource.data.usuario is string && request.resource.data.usuario.size() <= 60
+                    && request.resource.data.nome is string
+                    && request.resource.data.nome.size() >= 3 && request.resource.data.nome.size() <= 120
+                    && request.resource.data.contato is string
+                    && request.resource.data.contato.size() >= 6 && request.resource.data.contato.size() <= 120
+                    && request.resource.data.mensagem is string && request.resource.data.mensagem.size() <= 500
+                    && request.resource.data.setor is string && request.resource.data.setor.size() <= 20
+                    && request.resource.data.createdAt == request.time;
+      allow read: if gestor();
+      allow update: if gestor()
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['status', 'resolvidoPor', 'resolvidoEm']);
+      allow delete: if false;
+    }
+  }
+}

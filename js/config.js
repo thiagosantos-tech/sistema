@@ -20,26 +20,21 @@ const TODOS = ['secretaria', 'pedagogico', 'biblioteca'];
 
 // ----------------------------------------------------------------------------
 // USUÁRIOS
-//  - Contas com "email" entram pelo Firebase Authentication (projeto erefif-20e2c),
-//    exatamente como no antigo site da Secretaria.
-//  - Contas com "hash" são contas locais (herdadas do antigo site Pedagógico).
-//    Guardamos apenas o hash SHA-256 de  "eref-iva:<usuario>:<senha>" — nunca a senha.
-//    Para gerar o hash de uma nova senha, veja o README.
-//  - "modulos" define quais abas cada pessoa pode abrir.
+//  Todas as contas entram pelo Firebase Authentication (projeto erefif-20e2c).
+//  A senha fica só no Firebase: para criar ou trocar, use o console
+//  (Authentication → Usuários). O e-mail é interno e não recebe mensagens.
+//  "modulos" define quais abas cada pessoa pode abrir.
+//  IMPORTANTE: as mesmas listas estão em firestore.rules (é lá que o banco
+//  realmente bloqueia). Ao mudar o acesso de alguém, mude nos dois lugares.
 // ----------------------------------------------------------------------------
 export const USUARIOS = {
-    // Firebase Authentication (antigo site da Secretaria)
-    'secretaria': { nome: 'Secretário(a)', perfil: 'Secretaria', email: 'secretaria@eref.ivaferreira', modulos: ['secretaria', 'biblioteca'] },
-    'admin':      { nome: 'Administrador', perfil: 'Administração', email: 'admin@eref.ivaferreira', modulos: TODOS },
-    'diretor':    { nome: 'Direção', perfil: 'Direção', email: 'diretor@eref.ivaferreira', modulos: TODOS },
-
-    // Contas locais (antigo site Pedagógico)
-    'thiago.nunes':       { nome: 'Thiago Nunes', perfil: 'Coordenação', hash: 'fa5ddacb2088fc6335d5a2d0232783da102f7c42b698042ccf267a963ad5e45a', modulos: ['pedagogico', 'biblioteca'] },
-    'michelle.herculano': { nome: 'Michelle Herculano', perfil: 'Coordenação', hash: '1fd93dbb0e6c9ebb8259a9ff418c58ebc77f29048c63860de42b8fbce583b082', modulos: ['pedagogico', 'biblioteca'] },
-    'coordenacao':        { nome: 'Coordenação', perfil: 'Coordenação', hash: 'b4a5af1f21722fa0eae51850954c482ec49025339da709717fed48dafffe8912', modulos: ['pedagogico', 'biblioteca'] },
-
-    // Conta da Biblioteca (o antigo site não tinha login)
-    'biblioteca': { nome: 'Bibliotecário(a)', perfil: 'Biblioteca', hash: '17ddd3b2d2bd83dd33d000b916e2b2ac91c85979ce4cd0f215673b0cbe67115b', modulos: ['biblioteca'] }
+    'admin':              { nome: 'Administrador',     perfil: 'Administração', email: 'admin@eref.ivaferreira',              modulos: TODOS },
+    'diretor':            { nome: 'Direção',           perfil: 'Direção',       email: 'diretor@eref.ivaferreira',            modulos: TODOS },
+    'secretaria':         { nome: 'Secretário(a)',     perfil: 'Secretaria',    email: 'secretaria@eref.ivaferreira',         modulos: ['secretaria', 'biblioteca'] },
+    'thiago.nunes':       { nome: 'Thiago Nunes',      perfil: 'Coordenação',   email: 'thiago.nunes@eref.ivaferreira',       modulos: ['pedagogico', 'biblioteca'] },
+    'michelle.herculano': { nome: 'Michelle Herculano', perfil: 'Coordenação',  email: 'michelle.herculano@eref.ivaferreira', modulos: ['pedagogico', 'biblioteca'] },
+    'coordenacao':        { nome: 'Coordenação',       perfil: 'Coordenação',   email: 'coordenacao@eref.ivaferreira',        modulos: ['pedagogico', 'biblioteca'] },
+    'biblioteca':         { nome: 'Bibliotecário(a)',  perfil: 'Biblioteca',    email: 'biblioteca@eref.ivaferreira',         modulos: ['biblioteca'] }
 };
 
 // ----------------------------------------------------------------------------

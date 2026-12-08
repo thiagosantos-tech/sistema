@@ -38,3 +38,10 @@ window.__SEED = {
     early_exits: [{ id: 'ee1', studentId: 'e2', studentName: 'Beatriz Nunes', studentGrade: '7A', date: d(0), horaSaida: '10:15', motivo: 'Consulta Médica', responsavel: 'Paulo Nunes', observacao: '' }]
   }
 };
+
+// O Pedagógico agora fica no mesmo banco, com prefixo "ped_" nas coleções.
+(function () {
+  const S = window.__SEED;
+  for (const [nome, docs] of Object.entries(S.ped || {})) S.eref['ped_' + nome] = docs;
+  delete S.ped;
+})();

@@ -71,33 +71,22 @@ export function pedirNovaSenha({ usuario = '', setor = '' } = {}) {
 export const ehGestor = sessao => !!sessao && GESTORES_ACESSO.includes(sessao.usuario);
 
 function tipoConta(usuario) {
-    const c = USUARIOS[usuario];
-    if (!c) return 'inexistente';
-    return c.email ? 'firebase' : 'local';
+    return USUARIOS[usuario] ? 'firebase' : 'inexistente';
 }
 
 function comoResolver(pedido) {
     const conta = USUARIOS[pedido.usuario];
-    const tipo = tipoConta(pedido.usuario);
-    const passos = {
-        firebase: `<p>O usuário <strong>${esc(pedido.usuario)}</strong> entra pelo <strong>Firebase</strong> (e-mail <span class="mono">${esc(conta?.email)}</span>).</p>
+    const passos = conta ? `<p>O usuário <strong>${esc(pedido.usuario)}</strong> entra com o e-mail interno <span class="mono">${esc(conta.email)}</span>.</p>
             <ol class="passos">
                 <li>Abra o <a href="https://console.firebase.google.com/project/erefif-20e2c/authentication/users" target="_blank" rel="noopener">console do Firebase → Authentication → Usuários</a>.</li>
-                <li>Exclua o usuário com o e-mail <span class="mono">${esc(conta?.email)}</span>.</li>
+                <li>Exclua o usuário <span class="mono">${esc(conta.email)}</span> (menu ⋮ → Excluir conta).</li>
                 <li>Clique em <strong>Adicionar usuário</strong> e crie de novo com o <strong>mesmo e-mail</strong> e a nova senha.</li>
-                <li>Passe a nova senha para a pessoa pessoalmente ou pelo contato do pedido.</li>
+                <li>Passe a nova senha para a pessoa pessoalmente ou pelo contato do pedido e marque o pedido como resolvido.</li>
             </ol>
-            <p class="nota">O e-mail dessas contas é interno e não recebe mensagens. Por isso a opção "redefinir senha por e-mail" do Firebase não funciona para elas.</p>`,
-        local: `<p>O usuário <strong>${esc(pedido.usuario)}</strong> é uma <strong>conta local</strong> do sistema.</p>
-            <ol class="passos">
-                <li>Abra a ferramenta <a href="ferramentas/gerar-senha.html" target="_blank" rel="noopener">Gerar senha</a>, digite o usuário <span class="mono">${esc(pedido.usuario)}</span> e a nova senha.</li>
-                <li>Copie o código gerado e atualize o campo <span class="mono">hash</span> desse usuário em <span class="mono">js/config.js</span> (ou envie o código para quem cuida do sistema).</li>
-                <li>Passe a nova senha para a pessoa pessoalmente ou pelo contato do pedido.</li>
-            </ol>`,
-        inexistente: `<p>O usuário <strong>${esc(pedido.usuario)}</strong> não existe no sistema.</p>
-            <p>Entre em contato com a pessoa para confirmar qual é o usuário correto. Se ela ainda não tiver acesso, crie a conta em <span class="mono">js/config.js</span>.</p>`
-    };
-    abrirModal({ titulo: 'Como resolver este pedido', largura: 560, conteudo: `${passos[tipo]}
+            <p class="nota">Esses e-mails são internos e não recebem mensagens, por isso a opção "redefinir senha por e-mail" do Firebase não funciona para eles.</p>`
+        : `<p>O usuário <strong>${esc(pedido.usuario)}</strong> não existe no sistema.</p>
+            <p>Entre em contato com a pessoa para confirmar qual é o usuário correto. Para criar uma conta nova, é preciso cadastrá-la no Firebase e em <span class="mono">js/config.js</span> e <span class="mono">firestore.rules</span>.</p>`;
+    abrirModal({ titulo: 'Como resolver este pedido', largura: 560, conteudo: `${passos}
         <div class="form-acoes"><button type="button" class="btn btn-claro" data-fechar>Fechar</button></div>` });
 }
 
