@@ -6,14 +6,9 @@
 import { USUARIOS } from './config.js';
 import { auth, authApi } from './firebase.js';
 import { limparCache } from './store.js';
+import { sha256Hex as sha256 } from './sha256.js';
 
 const CHAVE_SESSAO = 'eref_sessao';
-
-async function sha256(texto) {
-    const bytes = new TextEncoder().encode(texto);
-    const hash = await crypto.subtle.digest('SHA-256', bytes);
-    return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
 function erro(msg) { const e = new Error(msg); e.usuario = true; return e; }
 

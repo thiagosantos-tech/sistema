@@ -33,13 +33,13 @@
         <pre id="out"></pre>
     </div>
 </main>
-<script>
+<script type="module">
+    import { sha256Hex } from '../js/sha256.js';
     document.getElementById('f').addEventListener('submit', async (e) => {
         e.preventDefault();
         const u = document.getElementById('u').value.trim().toLowerCase();
         const s = document.getElementById('s').value;
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('eref-iva:' + u + ':' + s));
-        const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+        const hex = await sha256Hex('eref-iva:' + u + ':' + s);
         document.getElementById('out').textContent = "hash: '" + hex + "'";
         document.getElementById('r').hidden = false;
         document.getElementById('s').value = '';
