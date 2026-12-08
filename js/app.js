@@ -19,6 +19,11 @@ const DESCRICOES = {
 
 // Como cada setor aparece na tela de escolha e na tela de login
 const PORTAL = {
+    direcao: {
+        titulo: 'Direção', sub: 'Direção Escolar', icone: 'school',
+        desc: 'Visão geral da escola e acesso completo à Secretaria, à Coordenação e à Biblioteca.',
+        itens: ['Painel geral com os números de todos os setores', 'Acesso completo à Secretaria, Coordenação e Biblioteca', 'Pedidos de nova senha e alertas da escola']
+    },
     secretaria: {
         titulo: 'Secretaria', sub: 'Secretaria Escolar',
         desc: 'Ofícios, transferências, atendimento, protocolo, arquivo digital e documentos.',
@@ -39,6 +44,10 @@ const PORTAL = {
 let sessao = null;
 let renderAtual = 0;
 let setorLogin = null; // setor escolhido na tela inicial, antes do login
+const ORDEM_PORTAL = ['direcao', 'secretaria', 'pedagogico', 'biblioteca'];
+const iconePortal = id => PORTAL[id].icone || MODULOS[id].icone;
+// a Direção é para quem tem acesso a todos os setores (admin e diretor)
+const acessaTudo = s => Object.keys(MODULOS).every(m => s.modulos.includes(m));
 
 const $ = sel => document.querySelector(sel);
 const pode = id => !!sessao?.modulos.includes(id);
@@ -246,12 +255,12 @@ function ligarBuscaGlobal() {
 // Tela inicial (escolha do setor) e login
 // ---------------------------------------------------------------------------
 function desenharPortal() {
-    $('#portal-setores').innerHTML = Object.values(MODULOS).map(m => `
-        <button type="button" class="portal-setor setor-${m.id}" data-setor="${m.id}">
-            <span class="portal-setor-icone">${icone(m.icone, 30)}</span>
-            <strong>${esc(PORTAL[m.id].titulo)}</strong>
-            <small>${esc(PORTAL[m.id].sub)}</small>
-            <p>${esc(PORTAL[m.id].desc)}</p>
+    $('#portal-setores').innerHTML = ORDEM_PORTAL.map(id => `
+        <button type="button" class="portal-setor setor-${id}" data-setor="${id}">
+            <span class="portal-setor-icone">${icone(iconePortal(id), 30)}</span>
+            <strong>${esc(PORTAL[id].titulo)}</strong>
+            <small>${esc(PORTAL[id].sub)}</small>
+            <p>${esc(PORTAL[id].desc)}</p>
             <span class="portal-setor-entrar">Acessar ${icone('arrow', 16)}</span>
         </button>`).join('');
 }
@@ -266,12 +275,12 @@ function mostrarPortal() {
 }
 
 function mostrarLogin(setor) {
-    if (!MODULOS[setor]) return mostrarPortal();
+    if (!PORTAL[setor]) return mostrarPortal();
     setorLogin = setor;
     const p = PORTAL[setor];
     const tela = $('#tela-login');
     tela.dataset.setor = setor;
-    $('#login-setor-icone').innerHTML = icone(MODULOS[setor].icone, 30);
+    $('#login-setor-icone').innerHTML = icone(iconePortal(setor), 30);
     $('#login-setor-sub').textContent = p.sub;
     $('#login-setor-titulo').textContent = p.titulo;
     $('#login-setor-desc').textContent = p.desc;
@@ -319,14 +328,16 @@ function ligarLogin() {
         btn.querySelector('span').textContent = 'Verificando...';
         try {
             const s = await entrar(form.usuario.value, form.senha.value);
-            if (setorLogin && !s.modulos.includes(setorLogin)) {
+            const permitido = setorLogin === 'direcao' ? acessaTudo(s) : (!setorLogin || s.modulos.includes(setorLogin));
+            if (!permitido) {
                 await sair();
                 const e2 = new Error(`Este usuário não tem acesso à ${PORTAL[setorLogin].titulo}. Volte e escolha outro setor.`);
                 e2.usuario = true;
                 throw e2;
             }
-            // entra direto na aba do setor escolhido (ou na que veio no endereço, se for do mesmo setor)
-            if (setorLogin && lerRota().mod !== setorLogin) history.replaceState(null, '', `#/${setorLogin}/painel`);
+            // a Direção abre na visão geral; os setores abrem direto na própria aba
+            if (setorLogin === 'direcao') history.replaceState(null, '', '#/inicio');
+            else if (setorLogin && lerRota().mod !== setorLogin) history.replaceState(null, '', `#/${setorLogin}/painel`);
             entrarNoApp(s);
         } catch (err) {
             erro.textContent = err.usuario ? err.message : 'Não foi possível entrar. Verifique a conexão.';

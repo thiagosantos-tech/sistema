@@ -3,7 +3,8 @@
 Um único sistema para **Secretaria**, **Pedagógico** e **Biblioteca**. Ele substitui os três
 sites separados (`secretaria`, `pedagogico` e `biblioteca`.erefivaferreira.com).
 
-- **Tela de entrada:** a pessoa escolhe **Secretaria**, **Coordenação** ou **Biblioteca** e só então vê o login daquele setor.
+- **Tela de entrada:** a pessoa escolhe **Direção**, **Secretaria**, **Coordenação** ou **Biblioteca** e só então vê o login daquele setor.
+  A **Direção** é só para quem acessa todos os setores (`admin` e `diretor`) e abre na visão geral da escola.
   Depois do login, o sistema abre direto no setor escolhido. Quem não tem acesso ao setor recebe um aviso e não entra.
 - **Identidade da escola:** logo da EREF Iva Ferreira na tela de entrada, no topo do sistema, no ícone do navegador e nos relatórios impressos.
 - **Abas no topo:** Início · Secretaria · Pedagógico · Biblioteca. Cada aba tem o seu menu lateral.

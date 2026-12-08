@@ -15,6 +15,8 @@
     --c-secretaria: #1e3fbf;
     --c-pedagogico: #d7232f;
     --c-biblioteca: #0b1f6b;
+    --c-direcao: #1e3fbf;
+    --grad-direcao: linear-gradient(135deg, var(--marca) 0%, #3b2fb0 55%, var(--vermelho) 100%);
 
     --cor-modulo: var(--c-inicio);
 
@@ -41,6 +43,7 @@ body[data-modulo="biblioteca"] { --cor-modulo: var(--c-biblioteca); }
 .login[data-setor="secretaria"] { --cor-modulo: var(--c-secretaria); }
 .login[data-setor="pedagogico"] { --cor-modulo: var(--c-pedagogico); }
 .login[data-setor="biblioteca"] { --cor-modulo: var(--c-biblioteca); }
+.login[data-setor="direcao"] { --cor-modulo: var(--c-direcao); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -426,11 +429,14 @@ a.setor:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23
 .portal-sistema { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; background: var(--marca-clara); color: var(--marca); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
 .portal-sistema::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--vermelho); }
 .portal h1 { margin: 12px 0 24px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--marca-escura); }
-.portal-setores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.portal-setores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .portal-setor { --c: var(--marca); position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 24px 22px 22px; text-align: left; color: var(--texto);
     background: #fff; border: 1.5px solid var(--borda); border-radius: 20px; overflow: hidden; transition: transform .18s, box-shadow .18s, border-color .18s; }
 .portal-setor::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--c); }
 .portal-setor::after { content: ''; position: absolute; right: -40px; bottom: -40px; width: 130px; height: 130px; border-radius: 50%; background: color-mix(in srgb, var(--c) 7%, transparent); transition: transform .3s; }
+.portal-setor.setor-direcao { --c: var(--c-direcao); border-color: color-mix(in srgb, var(--marca) 30%, white); background: linear-gradient(180deg, #f5f7ff, #fff 45%); }
+.portal-setor.setor-direcao::before, .portal-setor.setor-direcao .portal-setor-icone, .portal-setor.setor-direcao .portal-setor-entrar { background: var(--grad-direcao); }
+.portal-setor.setor-direcao small { color: var(--vermelho); }
 .portal-setor.setor-secretaria { --c: var(--c-secretaria); } .portal-setor.setor-pedagogico { --c: var(--c-pedagogico); } .portal-setor.setor-biblioteca { --c: var(--c-biblioteca); }
 .portal-setor:hover, .portal-setor:focus-visible { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(11, 31, 107, .18); border-color: color-mix(in srgb, var(--c) 50%, white); }
 .portal-setor:hover::after { transform: scale(1.5); }
@@ -449,7 +455,9 @@ a.setor:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23
 .selo-pequeno { width: 58px; height: 58px; padding: 5px; box-shadow: 0 0 0 3px var(--vermelho), 0 0 0 6px rgba(255, 255, 255, .85); margin-right: 6px; }
 .nome-eref-mini { font-family: 'Oswald', 'Arial Narrow', sans-serif; font-weight: 600; font-size: 19px !important; letter-spacing: .03em; }
 
+@media (max-width: 1100px) and (min-width: 901px) { .portal-setores { grid-template-columns: repeat(2, 1fr); } }
 /* login de cada setor */
+.login[data-setor="direcao"] .login-setor-icone { background: var(--grad-direcao); color: #fff; }
 .login-setor-icone { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; background: #fff; color: var(--cor-modulo); margin-bottom: 18px; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
 .login-setor-sub { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--vermelho-claro); margin-bottom: 4px; }
 .login-setores li .ico { color: var(--vermelho-claro); }
