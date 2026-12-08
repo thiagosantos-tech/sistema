@@ -7,9 +7,10 @@ const DIR = __dirname;
 const SHOTS = path.join(require('os').tmpdir(), 'eref-testes-capturas');
 fs.mkdirSync(SHOTS, { recursive: true });
 // Uso:  python3 -m http.server 8765 --bind 127.0.0.1   (na pasta do sistema)
-//       SENHA_BIBLIOTECA=... node testes/teste.js
+//       SENHA_BIBLIOTECA=... SENHA_COORDENACAO=... node testes/teste.js
 const URL_BASE = process.env.URL_BASE || 'http://127.0.0.1:8765/';
 const SENHA_BIB = process.env.SENHA_BIBLIOTECA || '';
+const SENHA_COORD = process.env.SENHA_COORDENACAO || '';
 
 let falhas = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '✔' : '✘'} ${msg}`); if (!cond) falhas++; };
@@ -36,12 +37,22 @@ async function novaPagina(browser, opts = {}) {
     return { ctx, page, erros };
 }
 
-async function login(page, u, s) {
+// Abre a tela inicial, escolhe um setor e mostra o formulário de login.
+async function abrirLogin(page, setor = 'biblioteca') {
     await page.goto(URL_BASE);
+    await page.waitForSelector('#tela-portal:not([hidden])');
+    await page.click(`[data-setor=${setor}]`);
     await page.waitForSelector('#login-form', { state: 'visible' });
+}
+
+// Faz login pela Biblioteca (todos os usuários têm acesso a ela) e, se entrar, vai para a tela Início.
+async function login(page, u, s) {
+    await abrirLogin(page);
     await page.fill('#login-usuario', u);
     await page.fill('#login-senha', s);
     await page.click('#login-form [type=submit]');
+    await page.waitForSelector('#app:not([hidden]), #login-erro:not([hidden])');
+    if (await page.locator('#app').isVisible()) await page.evaluate(() => { location.hash = '#/inicio'; });
 }
 
 const shot = (page, nome) => page.screenshot({ path: path.join(SHOTS, `${nome}.png`), fullPage: false });
@@ -51,13 +62,12 @@ const relatorioAberto = async (page) => {
 };
 
 (async () => {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
     // ===================== ADMIN (Firebase Auth) =====================
     {
         const { page, erros } = await novaPagina(browser);
-        await page.goto(URL_BASE);
-        await page.waitForSelector('#login-form', { state: 'visible' });
+        await abrirLogin(page);
         await shot(page, '01-login');
 
         await page.fill('#login-usuario', 'admin');
@@ -68,6 +78,8 @@ const relatorioAberto = async (page) => {
 
         await page.fill('#login-senha', 'teste123');
         await page.click('#login-form [type=submit]');
+        await page.waitForSelector('#app:not([hidden])');
+        await page.evaluate(() => { location.hash = '#/inicio'; });
         await page.waitForSelector('.grade-setores');
         await page.waitForSelector('.mini-indicadores');
         await page.waitForTimeout(300);
@@ -216,8 +228,8 @@ const relatorioAberto = async (page) => {
         await page.waitForSelector('#app:not([hidden])');
         ok(true, 'sessão mantida após recarregar a página');
         await page.click('[data-sair]');
-        await page.waitForSelector('#login-form', { state: 'visible' });
-        ok(true, 'sair volta para o login');
+        await page.waitForSelector('#tela-portal:not([hidden])');
+        ok(true, 'sair volta para a escolha do setor');
 
         ok(erros.length === 0, `sem erros no console (admin)${erros.length ? ': ' + erros.join(' | ') : ''}`);
         await page.context().close();
@@ -226,7 +238,7 @@ const relatorioAberto = async (page) => {
     // ===================== COORDENAÇÃO (conta local) =====================
     {
         const { page, erros } = await novaPagina(browser);
-        await login(page, 'Coordenacao', 'ivaferreira2026');
+        await login(page, 'Coordenacao', SENHA_COORD);
         await page.waitForSelector('.grade-setores');
         ok(await page.locator('.aba-secretaria.bloqueada').count() === 1, 'coordenação: aba Secretaria aparece bloqueada');
         ok(await page.locator('.setor.bloqueado').count() === 1, 'coordenação: cartão da Secretaria bloqueado');

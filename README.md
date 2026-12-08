@@ -3,6 +3,9 @@
 Um único sistema para **Secretaria**, **Pedagógico** e **Biblioteca**. Ele substitui os três
 sites separados (`secretaria`, `pedagogico` e `biblioteca`.erefivaferreira.com).
 
+- **Tela de entrada:** a pessoa escolhe **Secretaria**, **Coordenação** ou **Biblioteca** e só então vê o login daquele setor.
+  Depois do login, o sistema abre direto no setor escolhido. Quem não tem acesso ao setor recebe um aviso e não entra.
+- **Identidade da escola:** logo da EREF Iva Ferreira na tela de entrada, no topo do sistema, no ícone do navegador e nos relatórios impressos.
 - **Abas no topo:** Início · Secretaria · Pedagógico · Biblioteca. Cada aba tem o seu menu lateral.
 - **Um só login.** Cada usuário vê só os setores liberados para ele. Os outros aparecem com cadeado.
 - **Tela inicial integrada:** números de cada setor e alertas, como protocolos em aberto, ocorrências graves e livros atrasados.
@@ -38,6 +41,18 @@ Ficam em [`js/config.js`](js/config.js), na lista `USUARIOS`. São dois tipos de
 
 Para mudar o acesso de alguém, edite a lista `modulos` do usuário.
 
+### Esqueci minha senha
+
+Na tela de login há o link **Esqueci minha senha**. A pessoa informa usuário, nome e um contato (WhatsApp, telefone ou e-mail),
+e o pedido é gravado na coleção `solicitacoes_senha` (banco `eref`). A senha **não** é enviada automaticamente.
+
+Os pedidos aparecem na tela **Início** dos usuários listados em `GESTORES_ACESSO` (em `js/config.js`), com o botão
+**Como resolver**, que mostra o passo a passo certo para cada tipo de conta, e o botão **Resolvido**.
+
+- **Conta do Firebase** (`secretaria`, `admin`, `diretor`): os e-mails são internos e não recebem mensagens. No console do Firebase,
+  exclua o usuário e crie de novo com o mesmo e-mail e a nova senha.
+- **Conta local**: gere o novo código em `ferramentas/gerar-senha.html` e troque o `hash` do usuário em `js/config.js`.
+
 ## Implantação (publicar no ar)
 
 Recomendado: um endereço novo, **sistema.erefivaferreira.com**, e os três endereços antigos redirecionando para ele.
@@ -69,16 +84,19 @@ Se preferir outro endereço, troque `sistema.erefivaferreira.com` nos passos aci
 ## Estrutura dos arquivos
 
 ```
-index.html              página única (login + sistema)
+index.html              página única (escolha do setor + login + sistema)
 css/app.css             visual de todo o sistema
 js/config.js            usuários, permissões, turmas
 js/firebase.js          conexão com os dois bancos Firebase
 js/store.js             leitura/gravação (com cache)
 js/auth.js              login unificado
+js/sha256.js            conferência de senha das contas locais (funciona com e sem HTTPS)
+js/acesso.js            "Esqueci minha senha": pedido e painel dos gestores
 js/ui.js                componentes: janelas, tabelas, avisos, datas, impressão
 js/registros.js         tela genérica de lista + busca + filtros + cadastro
 js/app.js               abas, menu, rotas, tela inicial, busca global
 js/modules/             secretaria.js · pedagogico.js · biblioteca.js
+img/                    logo, selo e ícones da escola
 ferramentas/            gerar-senha.html
 implantacao/            páginas de redirecionamento dos sites antigos
 testes/                 teste automático com Firebase falso (não toca nos dados reais)
@@ -100,8 +118,10 @@ python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
 ```bash
-SENHA_BIBLIOTECA='senha-da-conta-biblioteca' node testes/teste.js
+SENHA_BIBLIOTECA='...' SENHA_COORDENACAO='...' node testes/teste.js
 ```
+
+As senhas reais nunca ficam escritas nos arquivos: passe-as só na hora de rodar o teste.
 
 O teste abre o sistema num navegador real (Playwright) com um **Firebase falso em memória** e dados fictícios.
 Ele cobre login, permissões, cadastro em todos os setores, empréstimo/devolução, busca global, proteção contra

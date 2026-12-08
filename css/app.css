@@ -3,12 +3,14 @@
    Identidade única para Secretaria, Pedagógico e Biblioteca.
    ========================================================================== */
 :root {
-    --marca: #1e3a8a;
-    --marca-escura: #172554;
-    --marca-clara: #eff6ff;
+    /* cores da logo da escola: roxo do "EREF" e marrom do "IVA FERREIRA" */
+    --marca: #2e0b72;
+    --marca-escura: #1b0646;
+    --marca-clara: #f3eefc;
+    --marrom: #7a3300;
     --amarelo: #fbbf24;
 
-    --c-inicio: #1e3a8a;
+    --c-inicio: #2e0b72;
     --c-secretaria: #2563eb;
     --c-pedagogico: #059669;
     --c-biblioteca: #c2410c;
@@ -35,6 +37,9 @@
 body[data-modulo="secretaria"] { --cor-modulo: var(--c-secretaria); }
 body[data-modulo="pedagogico"] { --cor-modulo: var(--c-pedagogico); }
 body[data-modulo="biblioteca"] { --cor-modulo: var(--c-biblioteca); }
+.login[data-setor="secretaria"] { --cor-modulo: var(--c-secretaria); }
+.login[data-setor="pedagogico"] { --cor-modulo: var(--c-pedagogico); }
+.login[data-setor="biblioteca"] { --cor-modulo: var(--c-biblioteca); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -64,7 +69,8 @@ button { cursor: pointer; }
 }
 .topo::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--cor-modulo); transition: background .25s; }
 .marca { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.logo { width: 38px; height: 38px; border-radius: 11px; background: var(--marca); color: var(--amarelo); display: grid; place-items: center; font-weight: 900; font-size: 15px; letter-spacing: -.5px; }
+.logo { width: 40px; height: 40px; border-radius: 12px; background: #fff; border: 1px solid var(--borda); display: grid; place-items: center; padding: 3px; flex-shrink: 0; }
+.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .marca-texto { display: flex; flex-direction: column; line-height: 1.15; }
 .marca-texto strong { font-size: 14px; font-weight: 800; color: var(--marca); }
 .marca-texto small { font-size: 10px; font-weight: 700; color: var(--texto-3); text-transform: uppercase; letter-spacing: .08em; }
@@ -105,7 +111,7 @@ button { cursor: pointer; }
 .menu-lateral {
     position: sticky; top: var(--altura-topo); align-self: flex-start;
     width: 250px; flex-shrink: 0; height: calc(100vh - var(--altura-topo));
-    display: flex; flex-direction: column; background: linear-gradient(180deg, var(--marca-escura), #1e2f6e); color: #fff; overflow-y: auto;
+    display: flex; flex-direction: column; background: linear-gradient(180deg, var(--marca-escura), #2a0f63); color: #fff; overflow-y: auto;
 }
 .menu-cabeca { display: flex; align-items: center; gap: 12px; padding: 22px 20px 18px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .menu-cabeca > span { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--cor-modulo); color: #fff; }
@@ -306,7 +312,7 @@ a.indicador:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,
 /* ==========================================================================
    TELA INICIAL
    ========================================================================== */
-.boas-vindas { padding: 26px 28px; border-radius: 18px; color: #fff; background: radial-gradient(circle at 85% 20%, rgba(251, 191, 36, .25), transparent 40%), linear-gradient(120deg, var(--marca-escura), var(--marca)); }
+.boas-vindas { padding: 26px 28px; border-radius: 18px; color: #fff; background: radial-gradient(circle at 85% 20%, rgba(251, 191, 36, .22), transparent 40%), linear-gradient(120deg, var(--marca-escura), var(--marca)); }
 .boas-vindas h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
 .boas-vindas p { opacity: .75; margin-top: 4px; }
 .boas-vindas p::first-letter { text-transform: uppercase; }
@@ -350,10 +356,11 @@ a.setor:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23
    ========================================================================== */
 .login { position: fixed; inset: 0; display: flex; background: var(--branco); z-index: 50; overflow-y: auto; }
 .login-apresentacao { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px 56px; color: #fff; position: relative; overflow: hidden;
-    background: radial-gradient(circle at 10% 0%, rgba(59, 130, 246, .35), transparent 45%), radial-gradient(circle at 100% 100%, rgba(251, 191, 36, .18), transparent 40%), var(--marca-escura); }
+    background: radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--cor-modulo) 55%, transparent), transparent 50%), radial-gradient(circle at 100% 100%, rgba(251, 191, 36, .16), transparent 40%), var(--marca-escura); }
 .login-apresentacao > * { max-width: 460px; position: relative; }
 .login-marca { display: flex; align-items: center; gap: 12px; margin-bottom: 44px; }
-.login-marca .logo { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); }
+.login-marca .logo { border: 0; }
+.logo-grande { width: 60px; height: 64px; border-radius: 16px; padding: 4px; }
 .login-marca strong { display: block; font-size: 16px; }
 .login-marca small { font-size: 11px; opacity: .6; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
 .login-apresentacao h1 { font-size: 40px; line-height: 1.12; font-weight: 800; letter-spacing: -.03em; }
@@ -364,23 +371,64 @@ a.setor:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23
 .login-setores li:last-child { border-bottom: 0; }
 .login-setores strong { display: block; font-size: 14px; }
 .login-setores small { opacity: .6; font-size: 12px; }
-.ls { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
-.ls-secretaria { background: rgba(37, 99, 235, .3); } .ls-pedagogico { background: rgba(5, 150, 105, .3); } .ls-biblioteca { background: rgba(194, 65, 12, .35); }
 .login-copy { margin-top: 32px; opacity: .45; font-size: 11.5px; }
 .login-formulario { width: 480px; display: flex; align-items: center; justify-content: center; padding: 40px; }
 .login-formulario form { width: 100%; max-width: 350px; display: flex; flex-direction: column; }
-.login-cadeado { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--marca-clara); color: var(--marca); margin-bottom: 18px; }
 .login-formulario h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
 .login-sub { color: var(--texto-3); margin: 4px 0 26px; }
 .login-formulario label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--texto-2); margin-bottom: 6px; }
 .login-formulario input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--borda); border-radius: 12px; background: var(--fundo-2); outline: none; margin-bottom: 16px; font-size: 15px; transition: border-color .15s, background .15s, box-shadow .15s; }
-.login-formulario input:focus { border-color: var(--marca); background: #fff; box-shadow: 0 0 0 3px rgba(30, 58, 138, .1); }
+.login-formulario input:focus { border-color: var(--cor-modulo); background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-modulo) 14%, transparent); }
 .senha { position: relative; }
 .senha input { padding-right: 46px; }
 .senha .btn-icone { position: absolute; right: 6px; top: 6px; }
 .login-formulario .form-erro { margin: 0 0 14px; }
-.login-formulario .btn-primario { background: var(--marca); margin-top: 6px; }
+.login-formulario .btn-primario { background: var(--cor-modulo); margin-top: 6px; }
 .login-rodape { margin-top: 22px; text-align: center; color: var(--texto-4); font-size: 12px; }
+
+/* ==========================================================================
+   ESCOLHA DO SETOR (tela inicial, antes do login)
+   ========================================================================== */
+.portal { position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: flex; justify-content: center;
+    background: radial-gradient(circle at 0% 0%, var(--marca-clara), transparent 45%), radial-gradient(circle at 100% 100%, #fff4e8, transparent 40%), #fbfaff; }
+.portal-conteudo { width: 100%; max-width: 1040px; margin: auto; padding: 40px 24px 32px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.portal-logo { width: min(400px, 82vw); height: auto; }
+.portal-sistema { margin-top: 18px; padding: 5px 14px; border-radius: 999px; background: var(--marca); color: #fff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
+.portal h1 { margin: 18px 0 26px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--marca-escura); }
+.portal-setores { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.portal-setor { --c: var(--marca); position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 26px 24px 22px; text-align: left;
+    background: #fff; border: 1px solid var(--borda); border-radius: 20px; box-shadow: 0 2px 6px rgba(27, 6, 70, .05); overflow: hidden; transition: transform .18s, box-shadow .18s, border-color .18s; }
+.portal-setor::before { content: ''; position: absolute; inset: 0 0 auto; height: 5px; background: var(--c); }
+.portal-setor.setor-secretaria { --c: var(--c-secretaria); } .portal-setor.setor-pedagogico { --c: var(--c-pedagogico); } .portal-setor.setor-biblioteca { --c: var(--c-biblioteca); }
+.portal-setor:hover, .portal-setor:focus-visible { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(27, 6, 70, .12); border-color: color-mix(in srgb, var(--c) 45%, white); }
+.portal-setor-icone { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 12%, white); color: var(--c); margin-bottom: 14px; }
+.portal-setor strong { font-size: 21px; font-weight: 800; color: var(--texto); }
+.portal-setor small { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--c); }
+.portal-setor p { margin-top: 10px; color: var(--texto-3); font-size: 13.5px; flex: 1; }
+.portal-setor-entrar { margin-top: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 10px; background: var(--c); color: #fff; font-weight: 800; font-size: 13px; }
+.portal-copy { margin-top: 30px; color: var(--texto-4); font-size: 11.5px; }
+
+/* login de cada setor */
+.login-setor-icone { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; background: var(--cor-modulo); color: #fff; margin-bottom: 18px; box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+.login-setor-sub { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--amarelo); margin-bottom: 4px; }
+.login-setores li .ico { color: var(--amarelo); }
+.link-voltar { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 26px; padding: 7px 12px 7px 9px; border: 1px solid var(--borda); border-radius: 999px; background: #fff; color: var(--texto-2); font-weight: 700; font-size: 12.5px; }
+.link-voltar:hover { border-color: var(--cor-modulo); color: var(--cor-modulo); }
+.login-selo-mobile { display: none; }
+.link-esqueci { align-self: center; margin-top: 14px; border: 0; background: none; color: var(--cor-modulo); font-weight: 700; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.link-esqueci:hover { filter: brightness(.85); }
+
+/* recuperação de senha */
+.nota-destaque { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--marca-clara); color: var(--marca-escura); margin-bottom: 16px; }
+.nota-destaque .ico { margin-top: 2px; color: var(--marca); }
+.confirmacao-ok { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.confirmacao-ok > span { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: #ecfdf5; color: var(--sucesso); }
+.confirmacao-ok p { color: var(--texto-2); }
+.confirmacao-ok .btn { margin-top: 8px; }
+.passos { margin: 12px 0 12px 20px; display: grid; gap: 8px; color: var(--texto-2); }
+.passos a, .modal-corpo p a { color: var(--marca); font-weight: 700; text-decoration: underline; }
+.texto-perigo { color: var(--perigo); }
+.pedido-senha .cartao-cabeca h3 .sub { margin-top: 2px; }
 
 /* ==========================================================================
    RESPONSIVO
@@ -409,6 +457,18 @@ a.setor:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23
     .form-grade.tres { grid-template-columns: 1fr; }
     .login-apresentacao { display: none; }
     .login-formulario { width: 100%; padding: 28px 20px; }
+    .login-selo-mobile { display: block; width: 64px; height: auto; margin-bottom: 14px; }
+    .portal-conteudo { padding-top: 28px; }
+    .portal-logo { width: min(300px, 78vw); }
+    .portal h1 { font-size: 21px; margin: 16px 0 20px; }
+    .portal-setores { grid-template-columns: 1fr; max-width: 460px; gap: 12px; }
+    .portal-setor { display: grid; grid-template-columns: 52px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 16px 16px 16px 18px; border-radius: 16px; }
+    .portal-setor::before { inset: 0 auto 0 0; width: 5px; height: auto; }
+    .portal-setor-icone { grid-row: 1 / 3; width: 52px; height: 52px; margin: 0; }
+    .portal-setor strong { grid-column: 2; font-size: 18px; }
+    .portal-setor small { grid-column: 2; }
+    .portal-setor p { display: none; }
+    .portal-setor-entrar { grid-column: 3; grid-row: 1 / 3; margin: 0; padding: 10px; font-size: 0; gap: 0; }
 }
 @media (max-width: 640px) {
     .marca-texto { display: none; }

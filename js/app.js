@@ -5,6 +5,7 @@
 import { ESCOLA, MODULOS, TURMAS } from './config.js';
 import { entrar, sessaoAtual, sair } from './auth.js';
 import { esc, icone, aviso, vazio, carregando, delegar } from './ui.js';
+import { pedirNovaSenha, painelPedidos } from './acesso.js';
 import secretaria from './modules/secretaria.js';
 import pedagogico from './modules/pedagogico.js';
 import biblioteca from './modules/biblioteca.js';
@@ -16,8 +17,28 @@ const DESCRICOES = {
     biblioteca: 'Acervo, alunos leitores, empréstimos, devoluções e pendências.'
 };
 
+// Como cada setor aparece na tela de escolha e na tela de login
+const PORTAL = {
+    secretaria: {
+        titulo: 'Secretaria', sub: 'Secretaria Escolar',
+        desc: 'Ofícios, transferências, atendimento, protocolo, arquivo digital e documentos.',
+        itens: ['Ofícios e protocolo com número automático', 'Transferências e atendimento ao público', 'Arquivo digital, impressões e relatórios']
+    },
+    pedagogico: {
+        titulo: 'Coordenação', sub: 'Coordenação Pedagógica',
+        desc: 'Alunos, ocorrências, diário da coordenação e saídas antecipadas.',
+        itens: ['Ocorrências de alunos e de professores', 'Diário da coordenação', 'Saídas antecipadas e relatórios por turma']
+    },
+    biblioteca: {
+        titulo: 'Biblioteca', sub: 'Biblioteca Escolar',
+        desc: 'Acervo, alunos leitores, empréstimos, devoluções e pendências.',
+        itens: ['Acervo de livros', 'Empréstimos e devoluções', 'Pendências e relatórios']
+    }
+};
+
 let sessao = null;
 let renderAtual = 0;
+let setorLogin = null; // setor escolhido na tela inicial, antes do login
 
 const $ = sel => document.querySelector(sel);
 const pode = id => !!sessao?.modulos.includes(id);
@@ -149,12 +170,15 @@ async function telaInicio(el) {
                 <strong>${esc(m.nome)}</strong><p>Sem acesso para este usuário.</p>
             </div>`).join('')}
         </div>
+        <div data-pedidos-senha></div>
         <div data-alertas></div>
         <h2 class="secao-titulo">Visão geral da escola</h2>
         <div class="visao-geral">${liberados.map(m => `
             <div class="cartao bloco visao visao-${m.id}" data-resumo="${m.id}">
                 <h3>${icone(m.icone, 18)} ${esc(m.nome)}</h3>${carregando()}
             </div>`).join('')}</div>`;
+
+    painelPedidos(el.querySelector('[data-pedidos-senha]'), sessao);
 
     const alertas = [];
     await Promise.all(liberados.map(async m => {
@@ -218,29 +242,72 @@ function ligarBuscaGlobal() {
 }
 
 // ---------------------------------------------------------------------------
-// Login
+// Tela inicial (escolha do setor) e login
 // ---------------------------------------------------------------------------
-function mostrarLogin() {
+function desenharPortal() {
+    $('#portal-setores').innerHTML = Object.values(MODULOS).map(m => `
+        <button type="button" class="portal-setor setor-${m.id}" data-setor="${m.id}">
+            <span class="portal-setor-icone">${icone(m.icone, 30)}</span>
+            <strong>${esc(PORTAL[m.id].titulo)}</strong>
+            <small>${esc(PORTAL[m.id].sub)}</small>
+            <p>${esc(PORTAL[m.id].desc)}</p>
+            <span class="portal-setor-entrar">Acessar ${icone('arrow', 16)}</span>
+        </button>`).join('');
+}
+
+function mostrarPortal() {
+    setorLogin = null;
     $('#app').hidden = true;
-    $('#tela-login').hidden = false;
+    $('#tela-login').hidden = true;
+    $('#tela-portal').hidden = false;
     document.body.dataset.modulo = 'login';
-    document.title = `Entrar · ${ESCOLA.nome}`;
+    document.title = `${ESCOLA.nome} · ${ESCOLA.sistema}`;
+}
+
+function mostrarLogin(setor) {
+    if (!MODULOS[setor]) return mostrarPortal();
+    setorLogin = setor;
+    const p = PORTAL[setor];
+    const tela = $('#tela-login');
+    tela.dataset.setor = setor;
+    $('#login-setor-icone').innerHTML = icone(MODULOS[setor].icone, 30);
+    $('#login-setor-sub').textContent = p.sub;
+    $('#login-setor-titulo').textContent = p.titulo;
+    $('#login-setor-desc').textContent = p.desc;
+    $('#login-setor-itens').innerHTML = p.itens.map(i => `<li>${icone('check', 16)}<span>${esc(i)}</span></li>`).join('');
+    $('#login-titulo').textContent = `Entrar na ${p.titulo}`;
+    $('#login-erro').hidden = true;
+    $('#app').hidden = true;
+    $('#tela-portal').hidden = true;
+    tela.hidden = false;
+    document.body.dataset.modulo = 'login';
+    document.title = `Entrar · ${p.titulo} · ${ESCOLA.nome}`;
     setTimeout(() => $('#login-usuario').focus(), 50);
 }
 
 function entrarNoApp(s) {
     sessao = s;
+    $('#tela-portal').hidden = true;
     $('#tela-login').hidden = true;
     $('#app').hidden = false;
     $('#login-form').reset();
     if (!location.hash || location.hash === '#' || location.hash === '#/') {
         // um setor só? já abre direto nele
-        location.hash = sessao.modulos.length === 1 ? `#/${sessao.modulos[0]}/painel` : '#/inicio';
+        history.replaceState(null, '', sessao.modulos.length === 1 ? `#/${sessao.modulos[0]}/painel` : '#/inicio');
     }
     mostrarRota();
 }
 
 function ligarLogin() {
+    desenharPortal();
+    delegar($('#portal-setores'), 'click', '[data-setor]', (e, alvo) => mostrarLogin(alvo.dataset.setor));
+    $('#trocar-setor').addEventListener('click', () => {
+        $('#login-form').reset();
+        history.replaceState(null, '', location.pathname);
+        mostrarPortal();
+    });
+    $('#esqueci-senha').addEventListener('click', () => pedirNovaSenha({ usuario: $('#login-usuario').value.trim(), setor: setorLogin }));
+
     const form = $('#login-form');
     const erro = $('#login-erro');
     const btn = form.querySelector('[type=submit]');
@@ -250,7 +317,16 @@ function ligarLogin() {
         btn.disabled = true;
         btn.querySelector('span').textContent = 'Verificando...';
         try {
-            entrarNoApp(await entrar(form.usuario.value, form.senha.value));
+            const s = await entrar(form.usuario.value, form.senha.value);
+            if (setorLogin && !s.modulos.includes(setorLogin)) {
+                await sair();
+                const e2 = new Error(`Este usuário não tem acesso à ${PORTAL[setorLogin].titulo}. Volte e escolha outro setor.`);
+                e2.usuario = true;
+                throw e2;
+            }
+            // entra direto na aba do setor escolhido (ou na que veio no endereço, se for do mesmo setor)
+            if (setorLogin && lerRota().mod !== setorLogin) history.replaceState(null, '', `#/${setorLogin}/painel`);
+            entrarNoApp(s);
         } catch (err) {
             erro.textContent = err.usuario ? err.message : 'Não foi possível entrar. Verifique a conexão.';
             erro.hidden = false;
@@ -283,18 +359,24 @@ async function iniciar() {
         await sair();
         sessao = null;
         history.replaceState(null, '', location.pathname);
-        mostrarLogin();
+        mostrarPortal();
     });
-    window.addEventListener('hashchange', mostrarRota);
+    window.addEventListener('hashchange', () => {
+        if (sessao) mostrarRota();
+        else if (MODULOS[lerRota().mod]) mostrarLogin(lerRota().mod);
+    });
 
+    // Sem sessão: se o endereço já indica um setor (ex.: vindo dos sites antigos), abre o login dele;
+    // senão, mostra a tela de escolha do setor.
+    const semSessao = () => { const { mod } = lerRota(); if (MODULOS[mod]) mostrarLogin(mod); else mostrarPortal(); };
     try {
         const s = await sessaoAtual();
         $('#carregando-app').remove();
-        if (s) entrarNoApp(s); else mostrarLogin();
+        if (s) entrarNoApp(s); else semSessao();
     } catch (err) {
         console.error(err);
         $('#carregando-app')?.remove();
-        mostrarLogin();
+        semSessao();
     }
 }
 

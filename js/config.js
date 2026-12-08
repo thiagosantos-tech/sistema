@@ -4,7 +4,7 @@
 
 export const ESCOLA = {
     nome: 'EREF Iva Ferreira',
-    local: 'Pernambuco - PE',
+    local: 'Feira Nova - PE',
     sistema: 'Sistema Integrado',
     versao: '1.0'
 };
@@ -41,6 +41,13 @@ export const USUARIOS = {
     // Conta da Biblioteca (o antigo site não tinha login)
     'biblioteca': { nome: 'Bibliotecário(a)', perfil: 'Biblioteca', hash: '17ddd3b2d2bd83dd33d000b916e2b2ac91c85979ce4cd0f215673b0cbe67115b', modulos: ['biblioteca'] }
 };
+
+// ----------------------------------------------------------------------------
+// RECUPERAÇÃO DE SENHA
+//  Quem esquece a senha envia um pedido pela tela de login ("Esqueci minha senha").
+//  Os pedidos aparecem na tela inicial dos usuários listados aqui.
+// ----------------------------------------------------------------------------
+export const GESTORES_ACESSO = ['admin', 'diretor', 'thiago.nunes'];
 
 // ----------------------------------------------------------------------------
 // TURMAS — lista única para toda a escola.
