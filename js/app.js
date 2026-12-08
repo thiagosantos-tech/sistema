@@ -3,8 +3,8 @@
 // Rotas:  #/inicio   #/<modulo>/<secao>   #/<modulo>/<secao>?q=texto
 // ============================================================================
 import { ESCOLA, MODULOS, TURMAS } from './config.js';
-import { entrar, sessaoAtual, sair } from './auth.js';
-import { esc, icone, aviso, vazio, carregando, delegar } from './ui.js';
+import { entrar, sessaoAtual, sair, trocarSenha } from './auth.js';
+import { esc, icone, aviso, vazio, carregando, delegar, abrirFormulario, erroUsuario } from './ui.js';
 import { pedirNovaSenha, painelPedidos } from './acesso.js';
 import secretaria from './modules/secretaria.js';
 import pedagogico from './modules/pedagogico.js';
@@ -136,6 +136,7 @@ function desenharMenu(mod, secaoAtual) {
 function rodapeMenu() {
     return `<div class="menu-rodape">
         <div class="menu-usuario"><span class="avatar">${esc(iniciais(sessao.nome))}</span><div><strong>${esc(sessao.nome)}</strong><small>${esc(sessao.perfil)}</small></div></div>
+        <button type="button" class="btn-trocar-senha" data-trocar-senha>${icone('lock', 15)} Trocar minha senha</button>
         <button type="button" class="btn-sair" data-sair>${icone('logout', 16)} Sair do sistema</button>
         <small class="versao">${esc(ESCOLA.sistema)} v${esc(ESCOLA.versao)} · ${esc(ESCOLA.local)}</small>
     </div>`;
@@ -346,6 +347,39 @@ function ligarLogin() {
 }
 
 // ---------------------------------------------------------------------------
+// Trocar a própria senha (a qualquer momento depois do login)
+// ---------------------------------------------------------------------------
+function abrirTrocaSenha() {
+    fecharMenuMobile();
+    abrirFormulario({
+        titulo: 'Trocar minha senha',
+        largura: 440,
+        botao: 'Salvar nova senha',
+        campos: [
+            { nome: 'atual', rotulo: 'Senha atual', tipo: 'password', obrigatorio: true, inteiro: true },
+            { nome: 'nova', rotulo: 'Nova senha', tipo: 'password', obrigatorio: true, inteiro: true, ajuda: 'Pelo menos 8 caracteres, com letras e números.' },
+            { nome: 'confirma', rotulo: 'Repita a nova senha', tipo: 'password', obrigatorio: true, inteiro: true }
+        ],
+        aoAbrir: form => {
+            form.insertAdjacentHTML('afterbegin', `<p class="nota nota-destaque">${icone('shield', 16)}<span>Usuário: <strong>${esc(sessao.usuario)}</strong>. Por segurança, confirme a senha atual antes de criar a nova.</span></p>`);
+            for (const n of ['atual', 'nova', 'confirma']) form.elements[n].setAttribute('autocomplete', n === 'atual' ? 'current-password' : 'new-password');
+        },
+        aoSalvar: async (d, form) => {
+            if (d.nova.length < 8) throw erroUsuario('A nova senha precisa ter pelo menos 8 caracteres.');
+            if (!/[A-Za-zÀ-ú]/.test(d.nova) || !/\d/.test(d.nova)) throw erroUsuario('Use letras e números na nova senha.');
+            if (d.nova !== d.confirma) throw erroUsuario('As duas novas senhas não são iguais.');
+            if (d.nova === d.atual) throw erroUsuario('A nova senha precisa ser diferente da atual.');
+            try {
+                await trocarSenha(d.atual, d.nova);
+            } finally {
+                for (const n of ['atual', 'nova', 'confirma']) form.elements[n].value = '';
+            }
+            aviso('Senha trocada com sucesso. Use a nova senha no próximo acesso.');
+        }
+    });
+}
+
+// ---------------------------------------------------------------------------
 // Início
 // ---------------------------------------------------------------------------
 async function iniciar() {
@@ -361,6 +395,7 @@ async function iniciar() {
         history.replaceState(null, '', location.pathname);
         mostrarPortal();
     });
+    delegar(document.body, 'click', '[data-trocar-senha]', abrirTrocaSenha);
     window.addEventListener('hashchange', () => {
         if (sessao) mostrarRota();
         else if (MODULOS[lerRota().mod]) mostrarLogin(lerRota().mod);

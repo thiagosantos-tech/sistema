@@ -43,6 +43,11 @@ correspondente em `firestore.rules`, depois publique as regras no console (Fires
 O cadastro de contas pelo site está desligado no Firebase (Authentication → Configurações → Ações do usuário):
 contas novas só podem ser criadas pelo console.
 
+### Trocar minha senha
+
+Depois de entrar, qualquer pessoa pode trocar a própria senha no menu lateral (**Trocar minha senha**).
+Por segurança, o sistema pede a senha atual antes de aceitar a nova (mínimo de 8 caracteres, com letras e números).
+
 ### Esqueci minha senha
 
 Na tela de login há o link **Esqueci minha senha**. A pessoa informa usuário, nome e um contato (WhatsApp, telefone ou e-mail),

@@ -57,6 +57,38 @@ export async function sessaoAtual() {
     return sessao;
 }
 
+/**
+ * Troca a senha de quem está logado. Por segurança o Firebase exige a senha atual
+ * (reautenticação) antes de aceitar a nova.
+ */
+export async function trocarSenha(senhaAtual, novaSenha) {
+    const user = auth.currentUser;
+    if (!user) throw erro('Sua sessão expirou. Saia e entre novamente.');
+    try {
+        const credencial = authApi.EmailAuthProvider.credential(user.email, senhaAtual);
+        await authApi.reauthenticateWithCredential(user, credencial);
+    } catch (err) {
+        const mensagens = {
+            'auth/wrong-password': 'A senha atual está incorreta.',
+            'auth/invalid-credential': 'A senha atual está incorreta.',
+            'auth/invalid-login-credentials': 'A senha atual está incorreta.',
+            'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.',
+            'auth/network-request-failed': 'Sem conexão com a internet.'
+        };
+        throw erro(mensagens[err.code] || `Não foi possível conferir a senha atual (${err.code || err.message}).`);
+    }
+    try {
+        await authApi.updatePassword(user, novaSenha);
+    } catch (err) {
+        const mensagens = {
+            'auth/weak-password': 'A nova senha é fraca demais. Use pelo menos 8 caracteres, com letras e números.',
+            'auth/password-does-not-meet-requirements': 'A nova senha não atende às regras de segurança. Use letras e números.',
+            'auth/network-request-failed': 'Sem conexão com a internet.'
+        };
+        throw erro(mensagens[err.code] || `Não foi possível trocar a senha (${err.code || err.message}).`);
+    }
+}
+
 export async function sair() {
     sessionStorage.removeItem(CHAVE_SESSAO);
     limparCache();

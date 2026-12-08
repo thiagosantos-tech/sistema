@@ -12,7 +12,7 @@ import {
     getFirestore, collection, doc, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 import {
-    getAuth, signInWithEmailAndPassword, signOut
+    getAuth, signInWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword
 } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js';
 
 const configEref = {
@@ -36,4 +36,4 @@ export const bancos = {
 export const auth = getAuth(app);
 
 export const fs = { collection, doc, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp };
-export const authApi = { signInWithEmailAndPassword, signOut };
+export const authApi = { signInWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential, updatePassword };
